@@ -5,8 +5,8 @@ Three files, one install, any machine.
 | File | Purpose |
 |---|---|
 | `install.py` | **Universal launcher** — works on Linux, macOS, Windows (Python 3.8+) |
-| `srn_install.sh` | Native Bash installer for Linux / macOS |
-| `srn_install.ps1` | Native PowerShell installer for Windows |
+| `srs_install.sh` | Native Bash installer for Linux / macOS |
+| `srs_install.ps1` | Native PowerShell installer for Windows |
 
 ---
 
@@ -51,10 +51,10 @@ Your repo must expose these paths under one base URL (set `--github-repo`):
 <repo>/shared/topology.py
 ```
 
-### Step 2 — Register a collector on the SRN server
+### Step 2 — Register a collector on the SRS server
 
 ```bash
-curl -X POST https://YOUR-SRN-SERVER/api/collectors \
+curl -X POST https://YOUR-SRS-SERVER/api/collectors \
   -H "Content-Type: application/json" \
   -d '{"name": "Site-A Collector", "site_id": "<site-uuid>"}'
 # → returns { "collector_id": "...", "collector_key": "..." }
@@ -85,8 +85,8 @@ sudo python3 install.py --install-collector --central-url "..." --github-repo ".
 #### Linux / macOS (native bash)
 
 ```bash
-chmod +x srn_install.sh
-sudo ./srn_install.sh \
+chmod +x srs_install.sh
+sudo ./srs_install.sh \
   --github-repo   "https://raw.githubusercontent.com/YOUR_ORG/YOUR_REPO/main" \
   --central-url   "http://192.168.31.59" \
   --collector-key "..." \
@@ -99,7 +99,7 @@ sudo ./srn_install.sh \
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\srn_install.ps1 `
+.\srs_install.ps1 `
   -GithubRepo   "https://raw.githubusercontent.com/YOUR_ORG/YOUR_REPO/main" `
   -CentralUrl   "http://192.168.31.59" `
   -CollectorKey "..." `
@@ -115,14 +115,14 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 | Flag | Default | Description |
 |---|---|---|
-| `--central-url` | *(required for collector)* | SRN server base URL |
+| `--central-url` | *(required for collector)* | SRS server base URL |
 | `--collector-key` | *(auto-generated placeholder)* | API key from `POST /api/collectors` |
 | `--collector-id` | *(auto-generated UUID)* | Collector UUID |
 | `--site-id` | *(auto-generated UUID)* | Site UUID |
 | `--scan-range` | *(auto-detected /24)* | CIDR to scan |
-| `--snmp-user` | `srnagent` | SNMPv3 username |
-| `--nms-host` | `127.0.0.1` | SRN server IP for SNMP traps |
-| `--nms-trap-port` | `1620` | Trap receiver port on SRN server |
+| `--snmp-user` | `srsagent` | SNMPv3 username |
+| `--nms-host` | `127.0.0.1` | SRS server IP for SNMP traps |
+| `--nms-trap-port` | `1620` | Trap receiver port on SRS server |
 | `--github-repo` | *(placeholder URL)* | Raw GitHub base URL for source files |
 | `--install-snmp` | both | Install SNMP agent only |
 | `--install-collector` | both | Install Collector agent only |
@@ -137,34 +137,34 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ```bash
 # SNMP agent
-systemctl status  srn-agent
-systemctl stop    srn-agent
-systemctl start   srn-agent
-journalctl -u srn-agent -f
+systemctl status  srs-agent
+systemctl stop    srs-agent
+systemctl start   srs-agent
+journalctl -u srs-agent -f
 
 # Collector
-systemctl status  srn-collector
-systemctl stop    srn-collector
-systemctl start   srn-collector
-journalctl -u srn-collector -f
+systemctl status  srs-collector
+systemctl stop    srs-collector
+systemctl start   srs-collector
+journalctl -u srs-collector -f
 ```
 
 ### macOS (launchd)
 
 ```bash
-launchctl list | grep srn
-launchctl stop  com.srn.agent
-launchctl start com.srn.agent
-tail -f /var/log/srn-agent.log
+launchctl list | grep srs
+launchctl stop  com.srs.agent
+launchctl start com.srs.agent
+tail -f /var/log/srs-agent.log
 ```
 
 ### Windows (sc / PowerShell)
 
 ```powershell
-Get-Service SrnSnmpAgent, SrnCollectorAgent
-Stop-Service  SrnSnmpAgent
-Start-Service SrnSnmpAgent
-# Logs: Event Viewer → Windows Logs → Application (source: SrnSnmpAgent)
+Get-Service SrsSnmpAgent, SrsCollectorAgent
+Stop-Service  SrsSnmpAgent
+Start-Service SrsSnmpAgent
+# Logs: Event Viewer → Windows Logs → Application (source: SrsSnmpAgent)
 ```
 
 ---
@@ -174,39 +174,39 @@ Start-Service SrnSnmpAgent
 ### SNMP Agent — `snmp_agent/agent.conf`
 
 ```ini
-SRN_BIND_IP=0.0.0.0
-SRN_SNMP_PORT=161
-SRN_SNMP_V3_USER=srnagent
-SRN_SNMP_V3_AUTH_KEY=<generated>
-SRN_SNMP_V3_PRIV_KEY=<generated>
-SRN_SNMP_V3_AUTH_PROTO=SHA
-SRN_SNMP_V3_PRIV_PROTO=AES128
-SRN_ALLOW_V2C=true
-SRN_V2C_COMMUNITY=<generated>
-SRN_ALLOWED_MANAGERS=192.168.31.0/24    # ← restrict in production!
-SRN_NMS_HOST=<srn-server-ip>
-SRN_NMS_TRAP_PORT=1620
-SRN_LOG_LEVEL=INFO
-SRN_POLL_INTERVAL=10
+SRS_BIND_IP=0.0.0.0
+SRS_SNMP_PORT=161
+SRS_SNMP_V3_USER=srsagent
+SRS_SNMP_V3_AUTH_KEY=<generated>
+SRS_SNMP_V3_PRIV_KEY=<generated>
+SRS_SNMP_V3_AUTH_PROTO=SHA
+SRS_SNMP_V3_PRIV_PROTO=AES128
+SRS_ALLOW_V2C=true
+SRS_V2C_COMMUNITY=<generated>
+SRS_ALLOWED_MANAGERS=192.168.31.0/24    # ← restrict in production!
+SRS_NMS_HOST=<srs-server-ip>
+SRS_NMS_TRAP_PORT=1620
+SRS_LOG_LEVEL=INFO
+SRS_POLL_INTERVAL=10
 ```
 
 ### Collector Agent — `collector_agent/collector.env`
 
 ```ini
-SRN_CENTRAL_URL=http://192.168.31.59
-SRN_COLLECTOR_KEY=<key>
-SRN_COLLECTOR_ID=<uuid>
-SRN_SITE_ID=<uuid>
-SRN_SCAN_RANGE=192.168.31.0/24
-SRN_SCAN_INTERVAL=300
-SRN_HEARTBEAT_INTERVAL=60
-SRN_SNMP_COMMUNITY=public
-SRN_SNMP_ENABLED=true
-SRN_SYSLOG_ENABLED=true
-SRN_TRAPS_ENABLED=true
+SRS_CENTRAL_URL=http://192.168.31.59
+SRS_COLLECTOR_KEY=<key>
+SRS_COLLECTOR_ID=<uuid>
+SRS_SITE_ID=<uuid>
+SRS_SCAN_RANGE=192.168.31.0/24
+SRS_SCAN_INTERVAL=300
+SRS_HEARTBEAT_INTERVAL=60
+SRS_SNMP_COMMUNITY=public
+SRS_SNMP_ENABLED=true
+SRS_SYSLOG_ENABLED=true
+SRS_TRAPS_ENABLED=true
 SYSLOG_PORT=5514
 SNMP_TRAP_PORT=1620
-SRN_LOG_LEVEL=INFO
+SRS_LOG_LEVEL=INFO
 ```
 
 ---
@@ -234,10 +234,10 @@ SRN_LOG_LEVEL=INFO
 sudo python3 install.py --uninstall
 
 # Linux / macOS (bash)
-sudo ./srn_install.sh --uninstall
+sudo ./srs_install.sh --uninstall
 
 # Windows (PowerShell)
-.\srn_install.ps1 -Uninstall
+.\srs_install.ps1 -Uninstall
 ```
 
 Removes services, unit files, and both install directories.
