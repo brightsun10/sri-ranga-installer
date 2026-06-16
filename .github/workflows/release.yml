@@ -1,0 +1,48 @@
+name: Publish Installer to Public Repo
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout private repo
+        uses: actions/checkout@v4
+
+      - name: Package app source into srs.zip
+        run: |
+          zip -r sra.zip . \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude ".env" \
+            --exclude "install/*" \
+            --exclude "wazuh/*"
+
+      - name: Publish to public repo via GitHub CLI
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_REPO_PAT }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --repo brightsun10/sri-ranga-installer \
+            --title "Sri Ranga Agent ${{ github.ref_name }}" \
+            --notes "## Installation
+
+          **Linux / macOS:**
+          \`\`\`bash
+          curl -fsSL https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/install.sh | bash
+          \`\`\`
+
+          **Windows (PowerShell as Administrator):**
+          \`\`\`powershell
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/install.ps1 | iex
+          \`\`\`
+
+            install/install.sh \
+            install/install.ps1 \
+            wazuh/install_wazuh.sh \
+            wazuh/install_wazuh.ps1 \
+            sra.zip
