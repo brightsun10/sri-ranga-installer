@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Sri Ranga Net Mapper — Master Installer for Windows
+    Sri Ranga Sentinel — Master Installer for Windows
     Downloads sra.zip from GitHub Releases, extracts it, installs:
       snmp_agent\      ← from zip: snmp_agent\
       collector_agent\ ← from zip: collector_agent\
@@ -271,7 +271,7 @@ function Register-WinService([string]$Name, [string]$Display, [string]$VenvPy, [
     }
     $binPath = "`"$VenvPy`" `"$Wrapper`""
     sc.exe create $Name binPath= $binPath DisplayName= $Display start= auto obj= LocalSystem | Out-Null
-    sc.exe description $Name "Sri Ranga Net Mapper — $Display" | Out-Null
+    sc.exe description $Name "Sri Ranga Sentinel — $Display" | Out-Null
     sc.exe failure $Name reset= 86400 actions= restart/10000/restart/30000/restart/60000 | Out-Null
     Start-Service -Name $Name
     Write-Ok "Windows Service '$Name' created and started."
@@ -298,7 +298,7 @@ if ($Uninstall) {
 # ── Banner ────────────────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Green
-Write-Host "║   Sri Ranga Net Mapper — Agent Installer v1.0.0 (Windows)  ║" -ForegroundColor Green
+Write-Host "║   Sri Ranga Sentinel — Agent Installer v1.0.0 (Windows)  ║" -ForegroundColor Green
 Write-Host "║   PowerShell $($PSVersionTable.PSVersion)" -ForegroundColor Green
 Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Green
 Write-Host ""
@@ -358,7 +358,7 @@ if ($InstallSnmp) {
     # Write config
     $SnmpConf = Join-Path $SnmpDir "agent.conf"
     @"
-# Sri Ranga Net Mapper — SNMP Agent Configuration
+# Sri Ranga Sentinel — SNMP Agent Configuration
 # Generated: $(Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ" -AsUTC)
 # OWASP A01: restrict SRS_ALLOWED_MANAGERS to your NMS IPs in production!
 
@@ -471,7 +471,7 @@ if ($InstallCollector) {
     # agent.py reads: Path(__file__).parent / "collector.env"
     $EnvFile = Join-Path $CollectorSubDir "collector.env"
     @"
-# Sri Ranga Net Mapper — Collector Agent Configuration
+# Sri Ranga Sentinel — Collector Agent Configuration
 # Generated: $(Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ" -AsUTC)
 # SECURITY: keep this file private. Never commit to VCS.
 

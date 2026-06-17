@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Sri Ranga Net Mapper — Master Installer (Linux / macOS)
+#  Sri Ranga Sentinel — Master Installer (Linux / macOS)
 #  Downloads sra.zip from GitHub releases, extracts it, then installs:
 #    snmp_agent/      ← from zip: snmp_agent/
 #    collector_agent/ ← from zip: collector_agent/
@@ -193,7 +193,7 @@ fi
 # ── Banner ─────────────────────────────────────────────────────────────────────
 echo ""
 echo -e "${_BLD}${_GRN}╔══════════════════════════════════════════════════════════════╗${_RST}"
-echo -e "${_BLD}${_GRN}║   Sri Ranga Net Mapper — Agent Installer v1.0.0             ║${_RST}"
+echo -e "${_BLD}${_GRN}║   Sri Ranga Sentinel — Agent Installer v1.0.0             ║${_RST}"
 echo -e "${_BLD}${_GRN}║   OS: ${OS}  Arch: ${ARCH}                                       ║${_RST}"
 echo -e "${_BLD}${_GRN}╚══════════════════════════════════════════════════════════════╝${_RST}"
 echo ""
@@ -295,7 +295,7 @@ install_snmp_agent() {
   fi
 
   cat > "$CONF_FILE" <<EOF
-# Sri Ranga Net Mapper — SNMP Agent Configuration
+# Sri Ranga Sentinel — SNMP Agent Configuration
 # Generated: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
 # OWASP A01: restrict SRS_ALLOWED_MANAGERS to your NMS IP(s) in production!
 
@@ -357,7 +357,7 @@ _systemd_snmp() {
 
   cat > /etc/systemd/system/srs-agent.service <<EOF
 [Unit]
-Description=Sri Ranga Net Mapper — SNMP Agent
+Description=Sri Ranga Sentinel — SNMP Agent
 After=network-online.target
 Wants=network-online.target
 
@@ -493,7 +493,7 @@ install_collector_agent() {
   local ENV_FILE="${COLLECTOR_DIR}/collector/collector.env"
 
   cat > "$ENV_FILE" <<EOF
-# Sri Ranga Net Mapper — Collector Agent Configuration
+# Sri Ranga Sentinel — Collector Agent Configuration
 # Generated: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
 # SECURITY: keep this file private (chmod 600). Never commit to VCS.
 
@@ -558,7 +558,7 @@ _systemd_collector() {
 
   cat > /etc/systemd/system/srs-collector.service <<EOF
 [Unit]
-Description=Sri Ranga Net Mapper — Collector Agent
+Description=Sri Ranga Sentinel — Collector Agent
 After=network-online.target
 Wants=network-online.target
 

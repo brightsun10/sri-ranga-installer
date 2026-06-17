@@ -1,4 +1,4 @@
-# Sri Ranga Net Mapper — Agent Installer
+# Sri Ranga Sentinel — Agent Installer
 
 Three installer files, one zip source, any machine.
 

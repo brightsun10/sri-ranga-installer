@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Sri Ranga Net Mapper — Universal Agent Installer (Linux / macOS / Windows)
+Sri Ranga Sentinel — Universal Agent Installer (Linux / macOS / Windows)
 ==========================================================================
 Downloads sra.zip from GitHub Releases, extracts it, installs:
   snmp_agent/      ← zip: snmp_agent/
@@ -22,7 +22,7 @@ OWASP hardening:
   A05 – pinned dep versions
   A07 – SNMPv3 authPriv default; randomised community
   A09 – credentials never written to logs
-  A10 – TLS enforced; URL validated before fetch
+  A10 – TLS enforced; URL validated before fetch.
 
 Usage:
   python3 install.py [OPTIONS]
@@ -261,7 +261,7 @@ def install_snmp(args: argparse.Namespace, zip_base: Path, install_root: Path) -
         if not IS_ROOT: warn(f"Not root — config written to {conf_path}")
 
     conf_path.write_text(textwrap.dedent(f"""\
-        # Sri Ranga Net Mapper — SNMP Agent Configuration
+        # Sri Ranga Sentinel — SNMP Agent Configuration
         # Generated: {datetime.now(timezone.utc).isoformat()}
         # OWASP A01: restrict SRS_ALLOWED_MANAGERS to your NMS IPs in production!
 
@@ -318,7 +318,7 @@ def _systemd_snmp(snmp_dir: Path, venv_py: Path, conf: Path) -> None:
 
     unit = textwrap.dedent(f"""\
         [Unit]
-        Description=Sri Ranga Net Mapper — SNMP Agent
+        Description=Sri Ranga Sentinel — SNMP Agent
         After=network-online.target
         Wants=network-online.target
 
@@ -453,7 +453,7 @@ def install_collector(args: argparse.Namespace, zip_base: Path, install_root: Pa
     # → env at:  collector_agent/collector/collector.env  ✓
     env_path = sub_coll / "collector.env"
     env_path.write_text(textwrap.dedent(f"""\
-        # Sri Ranga Net Mapper — Collector Agent Configuration
+        # Sri Ranga Sentinel — Collector Agent Configuration
         # Generated: {datetime.now(timezone.utc).isoformat()}
         # SECURITY: keep this file private (chmod 600). Never commit to VCS.
 
@@ -515,7 +515,7 @@ def _systemd_collector(coll_dir: Path, sub_coll: Path, venv_py: Path, env: Path)
 
     unit = textwrap.dedent(f"""\
         [Unit]
-        Description=Sri Ranga Net Mapper — Collector Agent
+        Description=Sri Ranga Sentinel — Collector Agent
         After=network-online.target
         Wants=network-online.target
 
@@ -593,7 +593,7 @@ def _register_win_service(name: str, display: str, venv_py: Path, shim: Path) ->
     bin_path = f'"{venv_py}" "{shim}"'
     subprocess.run(["sc","create",name,f"binPath= {bin_path}",
                     f"DisplayName= {display}","start= auto","obj= LocalSystem"], check=True)
-    subprocess.run(["sc","description",name,f"Sri Ranga Net Mapper — {display}"], check=False)
+    subprocess.run(["sc","description",name,f"Sri Ranga Sentinel — {display}"], check=False)
     subprocess.run(["sc","failure",name,"reset= 86400",
                     "actions= restart/10000/restart/30000/restart/60000"], check=False)
     subprocess.run(["sc","start",name], check=True)
@@ -632,7 +632,7 @@ def uninstall(install_root: Path) -> None:
 # ── CLI ────────────────────────────────────────────────────────────────────────
 def _args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Sri Ranga Net Mapper — Universal Agent Installer",
+        description="Sri Ranga Sentinel — Universal Agent Installer",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--central-url",      default="")
     p.add_argument("--collector-key",    default="")
@@ -673,7 +673,7 @@ def main() -> None:
     # Banner
     b = "═" * 64
     print(f"\n{_c('1;32','╔'+b+'╗')}")
-    print(_c("1;32","║") + f"   Sri Ranga Net Mapper — Agent Installer v1.0.0" + " "*16 + _c("1;32","║"))
+    print(_c("1;32","║") + f"   Sri Ranga Sentinel — Agent Installer v1.0.0" + " "*16 + _c("1;32","║"))
     print(_c("1;32","║") + f"   Platform : {OS} {platform.machine():<50}" + _c("1;32","║"))
     print(_c("1;32","║") + f"   Python   : {platform.python_version():<50}" + _c("1;32","║"))
     print(f"{_c('1;32','╚'+b+'╝')}\n")
