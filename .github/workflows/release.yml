@@ -53,5 +53,5 @@ jobs:
 
             install/install.py \
             install/sra_install.sh \
-            sra_install.ps1 \ 
+            install/sra_install.ps1 \ 
             sra.zip
