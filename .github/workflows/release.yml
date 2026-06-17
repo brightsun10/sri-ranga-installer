@@ -15,34 +15,11 @@ jobs:
 
       - name: Package app source into sra.zip
         run: |
-          zip -r sra.zip . -x ".git/*" ".github/*" ".env" "install/*"
-
-      - name: Write release notes
-        run: |
-          cat > notes.md << 'EOF'
-          ## Installation
-
-          **Linux / macOS:**
-          ```bash
-          curl -fsSL https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/sra_install.sh | bash
-          ```
-
-          **Windows (PowerShell as Administrator):**
-          ```powershell
-          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/sra_install.ps1 | iex
-          ```
-
-          **Manual install:**
-          ```bash
-          sudo python3 install.py \
-            --central-url   "http://192.168.31.59" \
-            --collector-key "<COLLECTOR_KEY>" \
-            --collector-id  "<COLLECTOR_ID>" \
-            --site-id       "<SITE_ID>" \
-            --scan-range    "192.168.31.0/24" \
-            --nms-host      "192.168.31.59"
-          ```
-          EOF
+          zip -r sra.zip . \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude ".env" \
+            --exclude "install/*" 
 
       - name: Publish to public repo via GitHub CLI
         env:
@@ -51,8 +28,30 @@ jobs:
           gh release create "${{ github.ref_name }}" \
             --repo brightsun10/sri-ranga-installer \
             --title "Sri Ranga Agent ${{ github.ref_name }}" \
-            --notes-file notes.md \
+            --notes "## Installation"
+
+          **Linux / macOS:**
+          \`\`\`bash
+          curl -fsSL https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/sra_install.sh | bash
+          \`\`\`
+
+          **Windows (PowerShell as Administrator):**
+          \`\`\`powershell
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/sra_install.ps1 | iex
+          \`\`\`
+
+          **Linux / macOS:**
+          \`\`\`Python
+          sudo python3 install.py \
+          --central-url   "http://192.168.31.59" \
+          --collector-key "..." \
+          --collector-id  "..." \
+          --site-id       "..." \
+          --scan-range    "192.168.31.0/24" \
+          --nms-host      "192.168.31.59"
+          \`\`\`
+
             install/install.py \
             install/sra_install.sh \
-            install/sra_install.ps1 \
+            sra_install.ps1 \ 
             sra.zip
