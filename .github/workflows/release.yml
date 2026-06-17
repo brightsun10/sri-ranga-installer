@@ -13,14 +13,13 @@ jobs:
       - name: Checkout private repo
         uses: actions/checkout@v4
 
-      - name: Package app source into srs.zip
+      - name: Package app source into sra.zip
         run: |
           zip -r sra.zip . \
             --exclude ".git/*" \
             --exclude ".github/*" \
             --exclude ".env" \
-            --exclude "install/*" \
-            --exclude "wazuh/*"
+            --exclude "install/*" 
 
       - name: Publish to public repo via GitHub CLI
         env:
@@ -33,16 +32,26 @@ jobs:
 
           **Linux / macOS:**
           \`\`\`bash
-          curl -fsSL https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/install.sh | bash
+          curl -fsSL https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/sra_install.sh | bash
           \`\`\`
 
           **Windows (PowerShell as Administrator):**
           \`\`\`powershell
-          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/install.ps1 | iex
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://github.com/brightsun10/sri-ranga-installer/releases/latest/download/sra_install.ps1 | iex
           \`\`\`
 
-            install/install.sh \
-            install/install.ps1 \
-            wazuh/install_wazuh.sh \
-            wazuh/install_wazuh.ps1 \
+          **Linux / macOS:**
+          \`\`\`Python
+          sudo python3 install.py \
+          --central-url   "http://192.168.31.59" \
+          --collector-key "ix3PL8tIcEvB-VfeCci8VIDAEW8SQ8arRTCqTdVCzFU" \
+          --collector-id  "f250646c-01b6-4b8e-bd9d-b1bf1f928817" \
+          --site-id       "2dd340b7-f3d4-46f3-9e70-4c175ca65568" \
+          --scan-range    "192.168.31.0/24" \
+          --nms-host      "192.168.31.59"
+          \`\`\`
+
+            install/install.py \
+            sra_install.sh \
+            sra_install.ps1 \ 
             sra.zip
